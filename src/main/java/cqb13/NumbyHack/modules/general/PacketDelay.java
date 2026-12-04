@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Set;
 
 import cqb13.NumbyHack.NumbyHack;
+import meteordevelopment.meteorclient.events.game.GameLeftEvent;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
 import meteordevelopment.meteorclient.settings.PacketListSetting;
 import meteordevelopment.meteorclient.settings.Setting;
@@ -42,10 +43,20 @@ public class PacketDelay extends Module {
         }
     }
 
+    @EventHandler
+    private void onGameLeft(GameLeftEvent event) {
+        delayedPackets.clear();
+    }
+
     @Override
     public void onDeactivate() {
-        for (Packet<?> packet : delayedPackets) {
-            mc.getConnection().send(packet);
+        if (mc.getConnection() != null) {
+            for (Packet<?> packet : delayedPackets) {
+                if (mc.getConnection() == null) {
+                    break;
+                }
+                mc.getConnection().send(packet);
+            }
         }
         delayedPackets.clear();
     }

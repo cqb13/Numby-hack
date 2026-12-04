@@ -161,7 +161,7 @@ public class BundleCopy extends Module {
     private void buildQueue() {
         final ItemStack[] slots = new ItemStack[HOTBAR_END + 1];
         for (int i = 0; i <= HOTBAR_END; ++i) {
-            slots[i] = mc.player.containerMenu.getSlot(i).getItem();
+            slots[i] = mc.player.containerMenu.getSlot(i).getItem().copy();
         }
 
         // Count empty maps in grid

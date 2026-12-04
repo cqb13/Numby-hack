@@ -54,6 +54,12 @@ public class ShieldSwap extends Module {
     }
 
     private void equipShield() {
+        found = false;
+
+        if (mc.player == null) {
+            return;
+        }
+
         ItemStack currentItem = mc.player.getOffhandItem();
 
         if (currentItem.getItem() == Items.SHIELD) {
@@ -78,19 +84,21 @@ public class ShieldSwap extends Module {
 
         InvUtils.move().from(originalSlot).toOffhand();
 
-        if (closeInventory.get()) {
+        if (closeInventory.get() && mc.getConnection() != null) {
             mc.getConnection().send(new ServerboundContainerClosePacket(0));
         }
     }
 
     public void swapBack() {
-        if (!found) {
+        if (!found || mc.player == null) {
+            found = false;
             return;
         }
 
         InvUtils.move().fromOffhand().to(originalSlot);
+        found = false;
 
-        if (closeInventory.get()) {
+        if (closeInventory.get() && mc.getConnection() != null) {
             mc.getConnection().send(new ServerboundContainerClosePacket(0));
         }
     }

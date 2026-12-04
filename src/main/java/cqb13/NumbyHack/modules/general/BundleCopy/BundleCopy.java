@@ -410,6 +410,10 @@ public class BundleCopy extends Module {
             final InventoryLayout f,
             int numEmptyMapsInGrid, final int totalEmptyMaps) {
         BundleScan scan = scanBundles(slots, f);
+        if (scan.sourceCount <= 0) {
+            error("Could not find source bundle with maps");
+            return;
+        }
         if (scan.usableEmptyCount <= 0) {
             error("Could not find usable empty bundle");
             return;

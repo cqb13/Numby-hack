@@ -183,95 +183,97 @@ public class AutoLogPlus extends Module {
         if (mc == null || mc.level == null || mc.player == null)
             return;
 
-        if (onlyTrusted.get()) {
-            playerLog();
-        }
+        if (onlyTrusted.get() && playerLog())
+            return;
 
-        if (hungerLog.get()) {
-            hungerLog();
-        }
+        if (hungerLog.get() && hungerLog())
+            return;
 
-        if (pingLog.get()) {
-            highPingCheck();
-        }
+        if (pingLog.get() && highPingCheck())
+            return;
 
-        if (timeLog.get()) {
-            timeLog();
-        }
+        if (timeLog.get() && timeLog())
+            return;
 
-        if (locationLog.get()) {
-            locationLog();
-        }
+        if (locationLog.get() && locationLog())
+            return;
 
-        if (yLog.get()) {
-            yLog();
-        }
+        if (yLog.get() && yLog())
+            return;
     }
 
     // bad player log
-    private void playerLog() {
+    private boolean playerLog() {
         for (Entity entity : mc.level.entitiesForRendering()) {
-            if (entity instanceof Player && entity.getUUID() != mc.player.getUUID()) {
+            if (entity instanceof Player && !entity.getUUID().equals(mc.player.getUUID())) {
                 if (entity != mc.player && !Friends.get().isFriend((Player) entity)) {
-                    disconnect("A non trusted player [" + entity.getName().getString()
+                    return disconnect("A non trusted player [" + entity.getName().getString()
                             + "] has entered your render distance.");
                 }
             }
-
         }
+        return false;
     }
 
-    private void hungerLog() {
+    private boolean hungerLog() {
         if (mc.player.getFoodData().getFoodLevel() < hungerThreshold.get()) {
-            disconnect("Your hunger level fell bellow " + hungerThreshold.get());
+            return disconnect("Your hunger level fell bellow " + hungerThreshold.get());
         }
+        return false;
     }
 
-    private void timeLog() {
+    private boolean timeLog() {
         DateTimeFormatter dtf = DateTimeFormatter.ofPattern("HH:mm");
         LocalDateTime now = LocalDateTime.now();
         if (dtf.format(now).equals(logTime.get())) {
-            disconnect("Log time has been reached " + logTime.get() + ".");
+            return disconnect("Log time has been reached " + logTime.get() + ".");
         }
+        return false;
     }
 
-    private void locationLog() {
+    private boolean locationLog() {
         if (PlayerUtils.getDimension() == dimension.get()) {
             if (xCoordsMatch() && zCoordsMatch()) {
-                disconnect("You have reached your destination");
+                return disconnect("You have reached your destination");
             } else if (oneAxis.get()) {
                 if (selectAxis.get() == AxisOptions.X && xCoordsMatch()) {
-                    disconnect("You have reached your destination");
+                    return disconnect("You have reached your destination");
                 } else if (selectAxis.get() == AxisOptions.Z && zCoordsMatch()) {
-                    disconnect("You have reached your destination");
+                    return disconnect("You have reached your destination");
                 }
             }
         }
+        return false;
     }
 
-    private void yLog() {
+    private boolean yLog() {
         double playerY = mc.player.getY();
 
         if (yLogMode.get() == YLogMode.Above) {
             if (playerY > yLogLimit.get()) {
-                disconnect("You have crossed above " + yLogLimit.get());
+                return disconnect("You have crossed above " + yLogLimit.get());
             }
         } else {
             if (playerY < yLogLimit.get()) {
-                disconnect("You have crossed bellow " + yLogLimit.get());
+                return disconnect("You have crossed bellow " + yLogLimit.get());
             }
         }
+        return false;
     }
 
-    private void highPingCheck() {
+    private boolean highPingCheck() {
         if (mc.getConnection() == null || mc.player == null)
-            return;
+            return false;
         PlayerInfo playerListEntry = mc.getConnection().getPlayerInfo(mc.player.getUUID());
+        if (playerListEntry == null)
+            return false;
 
         int ping = playerListEntry.getLatency();
 
         if (ping >= pingValue.get())
-            disconnect("High ping [" + ping + "]");
+            return disconnect("High ping [" + ping + "]");
+
+        return false;
     }
 
     private boolean xCoordsMatch() {
@@ -282,9 +284,9 @@ public class AutoLogPlus extends Module {
         return (mc.player.getZ() <= zCoords.get() + radius.get() && mc.player.getZ() >= zCoords.get() - radius.get());
     }
 
-    private void disconnect(String text) {
-        if (mc.getConnection() == null)
-            return;
+    private boolean disconnect(String text) {
+        if (mc.getConnection() == null || mc.player == null)
+            return false;
         mc.player.connection.handleDisconnect(new ClientboundDisconnectPacket(Component.nullToEmpty("[Auto Log+] " + text)));
 
         if (toggleOff.get())
@@ -292,6 +294,8 @@ public class AutoLogPlus extends Module {
 
         if (toggleAutoReconnect.get() && Modules.get().isActive(AutoReconnect.class))
             Modules.get().get(AutoReconnect.class).toggle();
+
+        return true;
     }
 
     public enum AxisOptions {

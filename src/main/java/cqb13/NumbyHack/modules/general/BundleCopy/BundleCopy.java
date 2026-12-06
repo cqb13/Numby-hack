@@ -161,7 +161,7 @@ public class BundleCopy extends Module {
     private void buildQueue() {
         final ItemStack[] slots = new ItemStack[HOTBAR_END + 1];
         for (int i = 0; i <= HOTBAR_END; ++i) {
-            slots[i] = mc.player.containerMenu.getSlot(i).getItem();
+            slots[i] = mc.player.containerMenu.getSlot(i).getItem().copy();
         }
 
         // Count empty maps in grid
@@ -410,6 +410,10 @@ public class BundleCopy extends Module {
             final InventoryLayout f,
             int numEmptyMapsInGrid, final int totalEmptyMaps) {
         BundleScan scan = scanBundles(slots, f);
+        if (scan.sourceCount <= 0) {
+            error("Could not find source bundle with maps");
+            return;
+        }
         if (scan.usableEmptyCount <= 0) {
             error("Could not find usable empty bundle");
             return;

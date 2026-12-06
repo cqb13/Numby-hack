@@ -136,7 +136,7 @@ public class TntFuseEsp extends Module {
     }
 
     public boolean shouldHideFlashing() {
-        return hideTntFlashing.get();
+        return hideTntFlashing.get() & isActive();
     }
 
     @EventHandler

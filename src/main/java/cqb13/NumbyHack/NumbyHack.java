@@ -7,8 +7,10 @@ import cqb13.NumbyHack.modules.general.BundleCopy.BundleCopy;
 import cqb13.NumbyHack.modules.hud.*;
 import cqb13.NumbyHack.utils.*;
 import cqb13.NumbyHack.gui.tabs.*;
+import cqb13.NumbyHack.gui.themes.guiplus.GuiPlusTheme;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.commands.Commands;
+import meteordevelopment.meteorclient.gui.GuiThemes;
 import meteordevelopment.meteorclient.gui.tabs.Tabs;
 import meteordevelopment.meteorclient.systems.Systems;
 import meteordevelopment.meteorclient.systems.hud.Hud;
@@ -17,13 +19,18 @@ import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.misc.MeteorStarscript;
 import meteordevelopment.meteorclient.utils.render.DisplayItemUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Items;
+
+import java.io.File;
+
 import org.meteordev.starscript.value.Value;
 import org.meteordev.starscript.value.ValueMap;
 import org.slf4j.Logger;
 
 public class NumbyHack extends MeteorAddon {
-    public static final Category CATEGORY = new Category("Numby Hack", () -> DisplayItemUtils.toStack(Items.TURTLE_HELMET));
+    public static final Category CATEGORY = new Category("Numby Hack",
+            () -> DisplayItemUtils.toStack(Items.TURTLE_HELMET));
     public static final HudGroup HUD_GROUP = new HudGroup("Numby Hack");
     public static final Logger LOGGER = LogUtils.getLogger();
 
@@ -33,6 +40,10 @@ public class NumbyHack extends MeteorAddon {
 
         Log("Adding Player Particles...");
         PlayerParticle.init();
+
+        Log("Initializing GUI+ Module Tracking...");
+        File configDir = Minecraft.getInstance().gameDirectory;
+        ModuleUsageTracker.init(configDir);
 
         NumbyHackStarscript.init();
         MeteorStarscript.ss.set("numbyhack", Value.map(new ValueMap()
@@ -83,6 +94,9 @@ public class NumbyHack extends MeteorAddon {
 
         Log("Adding Tabs...");
         Tabs.add(new QuickSettingsTab());
+
+        Log("Adding Themes...");
+        GuiThemes.add(new GuiPlusTheme());
 
         Log("Initialized successfully!");
     }

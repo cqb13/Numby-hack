@@ -9,7 +9,8 @@
     "meteor.CrystalAuraAccessor",
     "meteor.DiscordPresenceMixin",
     "meteor.BetterChatMixin",
-    "meteor.ChestSwapMixin"
+    "meteor.ChestSwapMixin",
+    "meteor.GuiThemeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

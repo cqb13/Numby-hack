@@ -68,6 +68,7 @@ public class NumbyHack extends MeteorAddon {
         modules.add(new ChunkBorders());
         modules.add(new ConditionToggle());
         modules.add(new Confetti());
+        modules.add(new MapartSelector());
         modules.add(new MapArtTracker());
         modules.add(new NoStrip());
         modules.add(new Number81());
@@ -93,6 +94,11 @@ public class NumbyHack extends MeteorAddon {
         Log("Adding Commands...");
         Commands.add(new ClearChat());
         Commands.add(new CoordinateConverter());
+        Commands.add(new ExportSelectedMap());
+        Commands.add(new ExportSelectedMaps());
+        Commands.add(new HandMapExport());
+        Commands.add(new InventoryMapExport());
+        Commands.add(new LinkedInventoryMapExport());
 
         Log("Adding Tabs...");
         Tabs.add(new QuickSettingsTab());

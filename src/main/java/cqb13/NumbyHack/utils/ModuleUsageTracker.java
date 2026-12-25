@@ -24,7 +24,12 @@ import java.util.stream.Collectors;
 public class ModuleUsageTracker {
     private static final Map<String, UsageData> usageData = new HashMap<>();
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final ScheduledExecutorService SAVE_EXECUTOR = Executors.newSingleThreadScheduledExecutor();
+    private static final ScheduledExecutorService SAVE_EXECUTOR = Executors
+            .newSingleThreadScheduledExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "NumbyHack-ModuleUsage-Save");
+                thread.setDaemon(true);
+                return thread;
+            });
     private static final long SAVE_DEBOUNCE_MS = 1000;
     private static File usageFile;
     private static long lastSaveTime = 0;
@@ -45,10 +50,12 @@ public class ModuleUsageTracker {
         UsageData existing = usageData.get(moduleName);
         long now = System.currentTimeMillis();
 
-        if (existing != null) {
-            usageData.put(moduleName, new UsageData(existing.toggleCount() + 1, now));
-        } else {
-            usageData.put(moduleName, new UsageData(1, now));
+        synchronized (usageData) {
+            if (existing != null) {
+                usageData.put(moduleName, new UsageData(existing.toggleCount() + 1, now));
+            } else {
+                usageData.put(moduleName, new UsageData(1, now));
+            }
         }
 
         scheduleSave();
@@ -90,15 +97,25 @@ public class ModuleUsageTracker {
         }, SAVE_DEBOUNCE_MS, TimeUnit.MILLISECONDS);
     }
 
-    private static void save() {
+    public static void shutdown() {
+        SAVE_EXECUTOR.shutdownNow();
+        save();
+    }
+
+    private static synchronized void save() {
         if (usageFile == null) {
             return;
+        }
+
+        Map<String, UsageData> snapshot;
+        synchronized (usageData) {
+            snapshot = new HashMap<>(usageData);
         }
 
         try {
             usageFile.getParentFile().mkdirs();
             try (FileWriter writer = new FileWriter(usageFile)) {
-                GSON.toJson(usageData, writer);
+                GSON.toJson(snapshot, writer);
             }
         } catch (IOException e) {
             e.printStackTrace();

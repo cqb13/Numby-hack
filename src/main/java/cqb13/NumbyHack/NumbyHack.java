@@ -19,6 +19,7 @@ import meteordevelopment.meteorclient.systems.modules.Category;
 import meteordevelopment.meteorclient.systems.modules.Modules;
 import meteordevelopment.meteorclient.utils.misc.MeteorStarscript;
 import meteordevelopment.meteorclient.utils.render.DisplayItemUtils;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.item.Items;
 
@@ -44,6 +45,7 @@ public class NumbyHack extends MeteorAddon {
         Log("Initializing GUI+ Module Tracking...");
         File configDir = Minecraft.getInstance().gameDirectory;
         ModuleUsageTracker.init(configDir);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> ModuleUsageTracker.shutdown());
 
         NumbyHackStarscript.init();
         MeteorStarscript.ss.set("numbyhack", Value.map(new ValueMap()

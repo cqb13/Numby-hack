@@ -3,8 +3,10 @@ package cqb13.NumbyHack.gui.themes.guiplus;
 import cqb13.NumbyHack.gui.GuiThemeAccessor;
 import cqb13.NumbyHack.gui.themes.guiplus.widgets.SortMode;
 import cqb13.NumbyHack.gui.themes.guiplus.widgets.ViewMode;
+import cqb13.NumbyHack.gui.themes.guiplus.widgets.WGuiPlusView;
 import meteordevelopment.meteorclient.gui.tabs.TabScreen;
 import meteordevelopment.meteorclient.gui.themes.meteor.MeteorGuiTheme;
+import meteordevelopment.meteorclient.gui.widgets.containers.WView;
 import meteordevelopment.meteorclient.settings.BoolSetting;
 import meteordevelopment.meteorclient.settings.ColorSetting;
 import meteordevelopment.meteorclient.settings.EnumSetting;
@@ -144,6 +146,11 @@ public class GuiPlusTheme extends MeteorGuiTheme {
     @Override
     public TabScreen modulesScreen() {
         return new GuiPlusModulesScreen(this);
+    }
+
+    @Override
+    public WView view() {
+        return w(new WGuiPlusView());
     }
 
     @Override

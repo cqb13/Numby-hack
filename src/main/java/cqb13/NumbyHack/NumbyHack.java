@@ -98,6 +98,7 @@ public class NumbyHack extends MeteorAddon {
         Commands.add(new ExportSelectedMaps());
         Commands.add(new HandMapExport());
         Commands.add(new InventoryMapExport());
+        Commands.add(new ItemCounts());
         Commands.add(new LinkedInventoryMapExport());
 
         Log("Adding Tabs...");

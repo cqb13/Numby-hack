@@ -80,6 +80,7 @@ Server Brand                  || Shows the server brand
 .export-selected-maps         || Exports each map selected via the Mapart Selector module individually
 .export-map                   || Exports the map held in your hand
 .export-inventory-maps        || Exports all maps in your inventory
+.item-counts                  || Gives you the number of stacks and leftover blocks given a number of blocks
 .export-linked-inventory-maps || Exports connected maps in your inventory
 </pre>
 
